@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { useTranslation } from '../hooks/useTranslation'
 import { useGroupCompletionPickerData } from '../hooks/useGroupCompletionPickerData'
-import { normalizeDocPhotos } from '../lib/feedPhotos'
+import { gridPhotoUrl, normalizeDocPhotos } from '../lib/feedPhotos'
 import { FeedFilterBar } from '../components/FeedFilterBar'
 import { FeedPhotoLightbox } from '../components/FeedPhotoLightbox'
 import { PageLoading } from '../components/PageLoading'
@@ -297,7 +297,7 @@ export function GroupGalleryPage() {
                 className="relative aspect-[4/5] overflow-hidden bg-black/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tour-accent focus-visible:ring-inset"
               >
                 <img
-                  src={tile.photo.url}
+                  src={gridPhotoUrl(tile.photo)}
                   alt=""
                   loading={index < 8 ? 'eager' : 'lazy'}
                   decoding="async"

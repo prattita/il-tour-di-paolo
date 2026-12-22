@@ -14,6 +14,7 @@ import { getFirebaseDb } from '../lib/firebase'
 import { medalTierFromTasksCompleted } from '../lib/medalTier'
 import { makePendingDocId } from './pendingService'
 import { pendingPhotoStoragePaths } from '../lib/feedPhotos'
+import { ensurePhotosGalleryThumbs } from './galleryThumbBackfillService'
 import { deleteSubmissionPhotosByPaths } from './storageService'
 
 function requireDb() {
@@ -84,10 +85,11 @@ export async function approvePendingSubmission(groupId, pendingId, pending) {
           },
         ]
       : null
-  const photos = fromPhotos || fromLegacy
-  if (!photos || photos.length === 0) {
+  const sourcePhotos = fromPhotos || fromLegacy
+  if (!sourcePhotos || sourcePhotos.length === 0) {
     throw new Error('This submission has no photos to approve.')
   }
+  const photos = await ensurePhotosGalleryThumbs(sourcePhotos)
 
   const feedPostRef = doc(collection(db, `groups/${groupId}/feed`))
 

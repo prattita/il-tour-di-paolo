@@ -2,6 +2,7 @@ import { deleteDoc, doc, getDoc, onSnapshot, setDoc, serverTimestamp } from 'fir
 import { getCompoundCount, getCompoundTarget, isCompoundTask } from '../lib/compoundTask'
 import { getFirebaseDb } from '../lib/firebase'
 import { getImageDimensionsFromFile } from '../lib/imageDimensions'
+import { createGalleryThumbnail } from '../lib/imageThumb'
 import { pendingPhotoStoragePaths } from '../lib/feedPhotos'
 import { getGroupMember } from './activityService'
 import {
@@ -112,9 +113,32 @@ export async function createPendingSubmission({
   for (let i = 0; i < files.length; i++) {
     const slot = i + 1
     const file = files[i]
-    const { imageUrl, imagePath } = await uploadPendingPhotoSlot(pendingId, taskId, slot, file)
-    const { width, height } = await getImageDimensionsFromFile(file)
-    photos.push({ url: imageUrl, path: imagePath, width, height })
+    let thumbBlob = null
+    let width
+    let height
+    try {
+      const thumb = await createGalleryThumbnail(file)
+      thumbBlob = thumb.blob
+      width = thumb.width
+      height = thumb.height
+    } catch {
+      const dims = await getImageDimensionsFromFile(file)
+      width = dims.width
+      height = dims.height
+    }
+    const { imageUrl, imagePath, thumbUrl, thumbPath } = await uploadPendingPhotoSlot(
+      pendingId,
+      taskId,
+      slot,
+      file,
+      thumbBlob,
+    )
+    const photo = { url: imageUrl, path: imagePath, width, height }
+    if (thumbUrl && thumbPath) {
+      photo.thumbUrl = thumbUrl
+      photo.thumbPath = thumbPath
+    }
+    photos.push(photo)
   }
 
   const avatarUrl = member?.avatarUrl ?? null

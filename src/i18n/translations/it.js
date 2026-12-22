@@ -433,6 +433,16 @@ export default {
     unlockedLead: 'Nessuna approvazione ancora',
     unlockedRest:
       ' — rinomina liberamente; la struttura si bloccherà dopo la prima approvazione.',
+    thumbBackfillTitle: 'Miniature della galleria',
+    thumbBackfillIntro:
+      'Crea una copia piccola di ogni foto del feed per la griglia. Le foto originali restano al loro posto e non vengono sostituite.',
+    thumbBackfillButton: 'Crea miniature mancanti',
+    thumbBackfillWorking: 'Creazione miniature…',
+    thumbBackfillProgress: 'Elaborati {{done}} di {{total}} post.',
+    thumbBackfillDone:
+      'Aggiornati {{updated}} di {{total}} post. Le foto originali non sono state modificate.',
+    thumbBackfillNone: 'Ogni foto della galleria ha già una miniatura.',
+    thumbBackfillFailed: 'Impossibile creare le miniature della galleria.',
     deleteGroupSectionTitle: 'Elimina gruppo',
     deleteGroupIntro:
       'Elimina definitivamente questo gruppo: attività, progressi dei membri in questo gruppo, feed, commenti, consegne in attesa e codice invito. Gli altri gruppi a cui appartieni non sono toccati.',

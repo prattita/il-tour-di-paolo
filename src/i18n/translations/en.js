@@ -435,6 +435,15 @@ export default {
     unlockedLead: 'No approvals yet',
     unlockedRest:
       ' — rename freely; structure will lock after the first approval.',
+    thumbBackfillTitle: 'Gallery thumbnails',
+    thumbBackfillIntro:
+      'Creates a small copy of each existing feed photo for the gallery grid. Original photos stay in place and are not replaced.',
+    thumbBackfillButton: 'Create missing thumbnails',
+    thumbBackfillWorking: 'Creating thumbnails…',
+    thumbBackfillProgress: 'Processed {{done}} of {{total}} posts.',
+    thumbBackfillDone: 'Updated {{updated}} of {{total}} posts. Original photos were left unchanged.',
+    thumbBackfillNone: 'Every gallery photo already has a thumbnail.',
+    thumbBackfillFailed: 'Could not create gallery thumbnails.',
     deleteGroupSectionTitle: 'Delete group',
     deleteGroupIntro:
       'Permanently deletes this group: activities, member progress in this group, feed, comments, pending submissions, and the invite code. Other groups you belong to are not affected.',

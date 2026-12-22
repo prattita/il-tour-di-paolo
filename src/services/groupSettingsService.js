@@ -12,7 +12,7 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore'
-import { normalizeDocPhotos, pendingPhotoStoragePaths } from '../lib/feedPhotos'
+import { docPhotoStoragePaths, pendingPhotoStoragePaths } from '../lib/feedPhotos'
 import { getFirebaseDb } from '../lib/firebase'
 import { buildActivityDocument, generateUniqueInviteCode, getGroup } from './groupService'
 import { deleteSubmissionPhotosByPaths } from './storageService'
@@ -66,9 +66,7 @@ export async function deleteEntireGroup(groupId, ownerId) {
   const commentRefs = []
   for (const feedDoc of feedSnap.docs) {
     const data = feedDoc.data()
-    const paths = normalizeDocPhotos({ id: feedDoc.id, ...data })
-      .map((p) => p.path)
-      .filter((p) => typeof p === 'string' && p.length > 0)
+    const paths = docPhotoStoragePaths({ id: feedDoc.id, ...data })
     await deleteSubmissionPhotosByPaths(paths)
 
     const commentsSnap = await getDocs(

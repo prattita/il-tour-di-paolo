@@ -6,6 +6,7 @@ import { translateGroupServiceError } from '../i18n/groupServiceErrors'
 import { useTranslation } from '../hooks/useTranslation'
 import { normalizeCompoundTargetInput } from '../lib/compoundTask'
 import { subscribePendingCount } from '../services/approvalService'
+import { backfillGroupGalleryThumbs } from '../services/galleryThumbBackfillService'
 import {
   subscribeActivities,
   subscribeGroupMembers,
@@ -74,6 +75,10 @@ export function GroupSettingsPage() {
   const [deleteGroupNameInput, setDeleteGroupNameInput] = useState('')
   const [deleteGroupBusy, setDeleteGroupBusy] = useState(false)
   const [deleteGroupError, setDeleteGroupError] = useState('')
+
+  const [thumbBackfillBusy, setThumbBackfillBusy] = useState(false)
+  const [thumbBackfillError, setThumbBackfillError] = useState('')
+  const [thumbBackfillStatus, setThumbBackfillStatus] = useState('')
 
   async function refreshGroup() {
     if (!groupId) return
@@ -196,6 +201,37 @@ export function GroupSettingsPage() {
       setInviteError(err.message || t('groupSettings.regenerateFailed'))
     } finally {
       setInviteBusy(false)
+    }
+  }
+
+  async function handleThumbBackfill() {
+    if (!user?.uid || !groupId) return
+    setThumbBackfillError('')
+    setThumbBackfillStatus('')
+    setThumbBackfillBusy(true)
+    try {
+      const result = await backfillGroupGalleryThumbs(groupId, user.uid, (progress) => {
+        setThumbBackfillStatus(
+          t('groupSettings.thumbBackfillProgress', {
+            done: progress.done,
+            total: progress.total,
+          }),
+        )
+      })
+      if (result.total === 0) {
+        setThumbBackfillStatus(t('groupSettings.thumbBackfillNone'))
+      } else {
+        setThumbBackfillStatus(
+          t('groupSettings.thumbBackfillDone', {
+            updated: result.updated,
+            total: result.total,
+          }),
+        )
+      }
+    } catch (err) {
+      setThumbBackfillError(err.message || t('groupSettings.thumbBackfillFailed'))
+    } finally {
+      setThumbBackfillBusy(false)
     }
   }
 
@@ -1056,6 +1092,31 @@ export function GroupSettingsPage() {
                 })}
               </ul>
             )}
+          </section>
+
+          <section className="rounded-xl border border-black/10 bg-tour-surface p-4">
+            <h2 className="text-[14px] font-medium text-tour-text">
+              {t('groupSettings.thumbBackfillTitle')}
+            </h2>
+            <p className="mt-2 text-[12px] leading-relaxed text-tour-text-secondary">
+              {t('groupSettings.thumbBackfillIntro')}
+            </p>
+            {thumbBackfillError ? (
+              <p className="mt-2 text-[12px] text-red-700">{thumbBackfillError}</p>
+            ) : null}
+            {thumbBackfillStatus ? (
+              <p className="mt-2 text-[12px] text-tour-text-secondary">{thumbBackfillStatus}</p>
+            ) : null}
+            <button
+              type="button"
+              disabled={thumbBackfillBusy}
+              onClick={handleThumbBackfill}
+              className="mt-3 min-h-11 rounded-lg border border-black/18 px-4 py-2 text-[12px] font-medium text-tour-text hover:bg-tour-muted disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {thumbBackfillBusy
+                ? t('groupSettings.thumbBackfillWorking')
+                : t('groupSettings.thumbBackfillButton')}
+            </button>
           </section>
 
           <section className="rounded-xl border border-red-200 bg-red-50/40 p-4">
