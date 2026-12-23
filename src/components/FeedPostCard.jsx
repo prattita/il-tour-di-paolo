@@ -7,6 +7,7 @@ import { normalizeDocPhotos } from '../lib/feedPhotos'
 import { formatFeedTime, medalTierForPost } from '../lib/feedDisplay'
 import { FeedPhotoCarousel } from './FeedPhotoCarousel'
 import { FeedPhotoExpandButton, FeedPhotoLightbox } from './FeedPhotoLightbox'
+import { FeedCommentSheet } from './FeedCommentSheet'
 import { MAX_COMMENT_CHARS } from '../services/feedInteractionsService'
 
 function HeartIcon({ filled }) {
@@ -40,6 +41,7 @@ function HeartIcon({ filled }) {
  *   commentError: string,
  *   onLikeToggle: () => Promise<void>,
  *   likeBusy: boolean,
+ *   commentDisplay?: 'inline' | 'sheet',
  * }} props
  */
 export function FeedPostCard({
@@ -57,6 +59,7 @@ export function FeedPostCard({
   commentError,
   onLikeToggle,
   likeBusy,
+  commentDisplay = 'inline',
 }) {
   const { t, language } = useTranslation()
   const [draft, setDraft] = useState('')
@@ -177,7 +180,7 @@ export function FeedPostCard({
           </div>
         )}
 
-        {expanded && currentUserId && (
+        {commentDisplay === 'inline' && expanded && currentUserId && (
           <div className="mt-3 border-t border-black/10 pt-3">
             {commentsLoading ? (
               <p className="text-[12px] text-tour-text-secondary">{t('feed.loadingComments')}</p>
@@ -247,6 +250,20 @@ export function FeedPostCard({
           </div>
         )}
       </div>
+      {commentDisplay === 'sheet' && (
+        <FeedCommentSheet
+          isOpen={Boolean(expanded && currentUserId)}
+          postId={post.id}
+          comments={comments}
+          commentsLoading={commentsLoading}
+          commentError={commentError}
+          currentUserId={currentUserId}
+          isGroupOwner={isGroupOwner}
+          onClose={onToggleComments}
+          onSubmitComment={onSubmitComment}
+          onDeleteComment={onDeleteComment}
+        />
+      )}
       {fullOpen && (
         <FeedPhotoLightbox
           isOpen={fullOpen}

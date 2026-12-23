@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { useTranslation } from '../hooks/useTranslation'
 import { useGroupCompletionPickerData } from '../hooks/useGroupCompletionPickerData'
 import { gridPhotoUrl, normalizeDocPhotos } from '../lib/feedPhotos'
 import { FeedFilterBar } from '../components/FeedFilterBar'
-import { FeedPhotoLightbox } from '../components/FeedPhotoLightbox'
 import { PageLoading } from '../components/PageLoading'
 import { subscribeGroupMembers } from '../services/activityService'
 import {
@@ -19,6 +18,27 @@ import {
 import { getGroup } from '../services/groupService'
 
 const GALLERY_AUTO_PAGE_CAP = 25
+
+function galleryFilterStorageKey(groupId) {
+  return `gallery-filters:${groupId}`
+}
+
+function readStoredGalleryFilters(groupId) {
+  if (!groupId) return { userIds: [], activityIds: [] }
+  try {
+    const raw = sessionStorage.getItem(galleryFilterStorageKey(groupId))
+    if (!raw) return { userIds: [], activityIds: [] }
+    const parsed = JSON.parse(raw)
+    return {
+      userIds: Array.isArray(parsed.userIds) ? parsed.userIds.filter((id) => typeof id === 'string') : [],
+      activityIds: Array.isArray(parsed.activityIds)
+        ? parsed.activityIds.filter((id) => typeof id === 'string')
+        : [],
+    }
+  } catch {
+    return { userIds: [], activityIds: [] }
+  }
+}
 
 function postMatchesGalleryFilters(post, userIds, activityIds) {
   if (post.type === 'system') return false
@@ -67,10 +87,11 @@ export function GroupGalleryPage() {
   const [olderPageSnaps, setOlderPageSnaps] = useState([])
   const [feedReady, setFeedReady] = useState(false)
   const [loadingOlder, setLoadingOlder] = useState(false)
-  const [lightbox, setLightbox] = useState(null)
   const [members, setMembers] = useState([])
-  const [filterUserIds, setFilterUserIds] = useState([])
-  const [filterActivityIds, setFilterActivityIds] = useState([])
+  const [filterUserIds, setFilterUserIds] = useState(() => readStoredGalleryFilters(groupId).userIds)
+  const [filterActivityIds, setFilterActivityIds] = useState(
+    () => readStoredGalleryFilters(groupId).activityIds,
+  )
   const autoLoadStarted = useRef(false)
   const headSnapsRef = useRef([])
   headSnapsRef.current = headSnaps
@@ -117,8 +138,6 @@ export function GroupGalleryPage() {
       setOlderPageSnaps([])
       setFeedReady(false)
       autoLoadStarted.current = false
-      setFilterUserIds([])
-      setFilterActivityIds([])
       return undefined
     }
 
@@ -127,8 +146,6 @@ export function GroupGalleryPage() {
     setOlderPageSnaps([])
     setFeedReady(false)
     autoLoadStarted.current = false
-    setFilterUserIds([])
-    setFilterActivityIds([])
 
     const unsub = subscribeGroupFeedHead(
       groupId,
@@ -203,6 +220,26 @@ export function GroupGalleryPage() {
   const tiles = useMemo(() => tilesFromPosts(filteredPhotoPosts), [filteredPhotoPosts])
   const allTiles = useMemo(() => tilesFromPosts(photoPosts), [photoPosts])
   const filterActive = filterUserIds.length > 0 || filterActivityIds.length > 0
+  const filtersGroupIdRef = useRef(groupId)
+
+  useEffect(() => {
+    if (!groupId) return
+    if (filtersGroupIdRef.current !== groupId) {
+      filtersGroupIdRef.current = groupId
+      const stored = readStoredGalleryFilters(groupId)
+      setFilterUserIds(stored.userIds)
+      setFilterActivityIds(stored.activityIds)
+      return
+    }
+    try {
+      sessionStorage.setItem(
+        galleryFilterStorageKey(groupId),
+        JSON.stringify({ userIds: filterUserIds, activityIds: filterActivityIds }),
+      )
+    } catch {
+      // Ignore quota / private-mode write failures.
+    }
+  }, [groupId, filterUserIds, filterActivityIds])
 
   return (
     <div className="text-tour-text">
@@ -284,15 +321,9 @@ export function GroupGalleryPage() {
               tile.taskName || tile.activityName,
             ].filter(Boolean)
             return (
-              <button
+              <Link
                 key={tile.key}
-                type="button"
-                onClick={() =>
-                  setLightbox({
-                    photos: tile.photos,
-                    initialIndex: 0,
-                  })
-                }
+                to={`/group/${groupId}/gallery/${tile.key}`}
                 aria-label={t('gallery.openPhotoAria', { label: labelParts.join(' · ') })}
                 className="relative aspect-[4/5] overflow-hidden bg-black/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tour-accent focus-visible:ring-inset"
               >
@@ -304,7 +335,7 @@ export function GroupGalleryPage() {
                   className="h-full w-full object-cover"
                 />
                 {tile.photos.length > 1 ? <MultiPhotoBadge /> : null}
-              </button>
+              </Link>
             )
           })}
         </div>
@@ -314,16 +345,6 @@ export function GroupGalleryPage() {
         <div className="px-3 lg:px-0">
           <PageLoading />
         </div>
-      )}
-
-      {lightbox && (
-        <FeedPhotoLightbox
-          isOpen
-          photos={lightbox.photos}
-          initialIndex={lightbox.initialIndex}
-          onClose={() => setLightbox(null)}
-          overlayAriaLabel={t('gallery.lightboxAria')}
-        />
       )}
     </div>
   )

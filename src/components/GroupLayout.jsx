@@ -209,13 +209,14 @@ export function GroupLayout() {
     if (p.includes('/approvals')) return t('groupShell.titlePendingApprovals')
     if (p.includes('/settings')) return t('groupShell.titleGroupSettings')
     if (p.includes('/profile/')) return t('groupShell.titleProfile')
+    if (/\/gallery\/[^/]+/.test(p)) return t('groupShell.titleGalleryPost')
     if (p.includes('/gallery')) return t('groupShell.titleGallery')
     if (p.includes('/feed')) return t('groupShell.titleFeed')
     return t('groupShell.titleGroup')
   }, [location.pathname, t])
 
   const profilePath = `/group/${groupId}/profile/${user?.uid || ''}`
-  const isGallery = location.pathname.includes('/gallery')
+  const isGalleryGrid = /\/gallery\/?$/.test(location.pathname)
 
   return (
     <div className="flex h-[100dvh] min-h-0 overflow-hidden bg-tour-muted text-tour-text">
@@ -309,10 +310,10 @@ export function GroupLayout() {
         <main
           className={[
             'min-h-0 flex-1 overflow-y-auto overscroll-contain',
-            isGallery ? 'p-0 lg:p-4' : 'p-3 sm:p-4',
+            isGalleryGrid ? 'p-0 lg:p-4' : 'p-3 sm:p-4',
           ].join(' ')}
         >
-          <div className={['mx-auto w-full', isGallery ? 'max-w-5xl' : 'max-w-3xl'].join(' ')}>
+          <div className={['mx-auto w-full', isGalleryGrid ? 'max-w-5xl' : 'max-w-3xl'].join(' ')}>
             <Outlet />
           </div>
         </main>
