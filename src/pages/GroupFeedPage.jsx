@@ -389,6 +389,7 @@ export function GroupFeedPage() {
               commentError={expandedPostId === post.id ? commentActionError : ''}
               onLikeToggle={() => handleLike(post)}
               likeBusy={likeBusyId === post.id}
+              showViewPost
             />
           )
         })}

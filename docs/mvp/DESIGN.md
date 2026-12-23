@@ -309,7 +309,7 @@ batch.commit()
 | Home / Dashboard | `/` | Authenticated |
 | Group Feed | `/group/:groupId/feed` | Group member |
 | Gallery | `/group/:groupId/gallery` | Group member |
-| Gallery post | `/group/:groupId/gallery/:postId` | Group member |
+| Gallery post | `/group/:groupId/p/:postId` (legacy `/group/:groupId/gallery/:postId` redirects here) | Group member |
 | Standings | `/group/:groupId/standings` | Group member |
 | Group Info | `/group/:groupId/info` | Group member |
 | Activity List | `/group/:groupId/activities` | Group member |

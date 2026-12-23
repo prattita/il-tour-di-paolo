@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { useTranslation } from '../hooks/useTranslation'
 import { FeedPostCard } from '../components/FeedPostCard'
@@ -14,10 +14,12 @@ import {
 import { getFeedPost } from '../services/feedService'
 import { getGroup } from '../services/groupService'
 import { normalizeDocPhotos } from '../lib/feedPhotos'
+import { readPostOrigin, rememberPostOrigin } from '../lib/sharePost'
 
 export function GroupGalleryPostPage() {
   const { t } = useTranslation()
   const { groupId, postId } = useParams()
+  const location = useLocation()
   const { user } = useAuth()
   const [group, setGroup] = useState(null)
   const [loadingGroup, setLoadingGroup] = useState(true)
@@ -181,17 +183,27 @@ export function GroupGalleryPostPage() {
     }
   }, [groupId, post, refreshPost, t, user?.uid])
 
+  useEffect(() => {
+    const from = location.state?.from
+    if (from === 'feed' || from === 'gallery') {
+      rememberPostOrigin(groupId, postId, from)
+    }
+  }, [groupId, postId, location.state?.from])
+
   const photos = post ? normalizeDocPhotos(post) : []
-  const galleryPath = `/group/${groupId}/gallery`
+  const postOrigin = readPostOrigin(groupId, postId, location.state?.from)
+  const backPath =
+    postOrigin === 'gallery' ? `/group/${groupId}/gallery` : `/group/${groupId}/feed`
+  const backLabel = postOrigin === 'gallery' ? t('gallery.backToGallery') : t('gallery.backToFeed')
 
   return (
     <div className="text-tour-text">
       <div className="mb-3">
         <Link
-          to={galleryPath}
+          to={backPath}
           className="text-[12px] font-medium text-tour-accent-foreground hover:underline"
         >
-          {t('gallery.backToGallery')}
+          {backLabel}
         </Link>
       </div>
 

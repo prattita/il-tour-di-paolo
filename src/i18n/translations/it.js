@@ -203,6 +203,10 @@ export default {
     ariaNextPhoto: 'Foto successiva',
     carouselPhotosTablist: 'Foto',
     photoIndexAria: 'Foto {{n}} di {{m}}',
+    viewPost: 'Vedi post',
+    sharePostAria: 'Condividi post',
+    shareCopied: 'Link copiato',
+    shareFailed: 'Impossibile copiare il link.',
     viewFullImage: 'Vedi immagine a schermo intero',
     lightboxOverlayAria:
       'Immagine a schermo intero. Tocca la foto o scorri verso il basso per chiudere.',
@@ -221,6 +225,7 @@ export default {
     openPhotoAria: 'Apri foto: {{label}}',
     lightboxAria: 'Foto della galleria. Tocca la foto o scorri verso il basso per chiudere.',
     backToGallery: '← Galleria',
+    backToFeed: '← Feed',
     postNotFound: 'Questo post non è più disponibile.',
     errorLoadPost: 'Impossibile caricare questo post.',
     commentsSheetAria: 'Commenti',

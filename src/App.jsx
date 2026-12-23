@@ -28,6 +28,11 @@ const GroupGalleryPage = lazy(() =>
 const GroupGalleryPostPage = lazy(() =>
   import('./pages/GroupGalleryPostPage').then((m) => ({ default: m.GroupGalleryPostPage })),
 )
+const LegacyGalleryPostRedirect = lazy(() =>
+  import('./pages/LegacyGalleryPostRedirect').then((m) => ({
+    default: m.LegacyGalleryPostRedirect,
+  })),
+)
 const ActivityListPage = lazy(() =>
   import('./pages/ActivityListPage').then((m) => ({ default: m.ActivityListPage })),
 )
@@ -141,7 +146,8 @@ export default function App() {
             <Route index element={<Navigate to="feed" replace />} />
             <Route path="feed" element={<GroupFeedPage />} />
             <Route path="gallery" element={<GroupGalleryPage />} />
-            <Route path="gallery/:postId" element={<GroupGalleryPostPage />} />
+            <Route path="p/:postId" element={<GroupGalleryPostPage />} />
+            <Route path="gallery/:postId" element={<LegacyGalleryPostRedirect />} />
             <Route path="activities" element={<ActivityListPage />} />
             <Route path="info" element={<GroupInfoPage />} />
             <Route path="standings" element={<GroupStandingsPage />} />

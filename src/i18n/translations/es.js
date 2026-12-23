@@ -203,6 +203,10 @@ export default {
     ariaNextPhoto: 'Foto siguiente',
     carouselPhotosTablist: 'Fotos',
     photoIndexAria: 'Foto {{n}} de {{m}}',
+    viewPost: 'Ver publicación',
+    sharePostAria: 'Compartir publicación',
+    shareCopied: 'Enlace copiado',
+    shareFailed: 'No se pudo copiar el enlace.',
     viewFullImage: 'Ver imagen a tamaño completo',
     lightboxOverlayAria:
       'Vista de imagen completa. Toca la foto o desliza hacia abajo para cerrar.',
@@ -221,6 +225,7 @@ export default {
     openPhotoAria: 'Abrir foto: {{label}}',
     lightboxAria: 'Foto de la galería. Toca la foto o desliza hacia abajo para cerrar.',
     backToGallery: '← Galería',
+    backToFeed: '← Feed',
     postNotFound: 'Esta publicación ya no está disponible.',
     errorLoadPost: 'No se pudo cargar esta publicación.',
     commentsSheetAria: 'Comentarios',

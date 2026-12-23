@@ -209,7 +209,7 @@ export function GroupLayout() {
     if (p.includes('/approvals')) return t('groupShell.titlePendingApprovals')
     if (p.includes('/settings')) return t('groupShell.titleGroupSettings')
     if (p.includes('/profile/')) return t('groupShell.titleProfile')
-    if (/\/gallery\/[^/]+/.test(p)) return t('groupShell.titleGalleryPost')
+    if (/\/p\/[^/]+/.test(p) || /\/gallery\/[^/]+/.test(p)) return t('groupShell.titleGalleryPost')
     if (p.includes('/gallery')) return t('groupShell.titleGallery')
     if (p.includes('/feed')) return t('groupShell.titleFeed')
     return t('groupShell.titleGroup')

@@ -4,6 +4,7 @@ import { useAuth } from '../context/useAuth'
 import { useTranslation } from '../hooks/useTranslation'
 import { useGroupCompletionPickerData } from '../hooks/useGroupCompletionPickerData'
 import { gridPhotoUrl, normalizeDocPhotos } from '../lib/feedPhotos'
+import { feedPostPath } from '../lib/sharePost'
 import { FeedFilterBar } from '../components/FeedFilterBar'
 import { PageLoading } from '../components/PageLoading'
 import { subscribeGroupMembers } from '../services/activityService'
@@ -323,7 +324,8 @@ export function GroupGalleryPage() {
             return (
               <Link
                 key={tile.key}
-                to={`/group/${groupId}/gallery/${tile.key}`}
+                to={feedPostPath(groupId, tile.key)}
+                state={{ from: 'gallery' }}
                 aria-label={t('gallery.openPhotoAria', { label: labelParts.join(' · ') })}
                 className="relative aspect-[4/5] overflow-hidden bg-black/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tour-accent focus-visible:ring-inset"
               >

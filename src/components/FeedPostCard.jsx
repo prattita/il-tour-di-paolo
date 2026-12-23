@@ -5,6 +5,7 @@ import { Avatar } from './Avatar'
 import { MedalBadge } from './MedalBadge'
 import { normalizeDocPhotos } from '../lib/feedPhotos'
 import { formatFeedTime, medalTierForPost } from '../lib/feedDisplay'
+import { feedPostPath, feedPostShareUrl, shareOrCopyUrl } from '../lib/sharePost'
 import { FeedPhotoCarousel } from './FeedPhotoCarousel'
 import { FeedPhotoExpandButton, FeedPhotoLightbox } from './FeedPhotoLightbox'
 import { FeedCommentSheet } from './FeedCommentSheet'
@@ -20,6 +21,33 @@ function HeartIcon({ filled }) {
         strokeWidth="1.5"
         strokeLinejoin="round"
         className={filled ? 'text-red-500' : 'text-tour-text-secondary'}
+      />
+    </svg>
+  )
+}
+
+function ShareIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0">
+      <path
+        d="M12 3v11"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+      <path
+        d="M8 7.5 12 3l4 4.5"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M5 12.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   )
@@ -42,6 +70,7 @@ function HeartIcon({ filled }) {
  *   onLikeToggle: () => Promise<void>,
  *   likeBusy: boolean,
  *   commentDisplay?: 'inline' | 'sheet',
+ *   showViewPost?: boolean,
  * }} props
  */
 export function FeedPostCard({
@@ -60,10 +89,13 @@ export function FeedPostCard({
   onLikeToggle,
   likeBusy,
   commentDisplay = 'inline',
+  showViewPost = false,
 }) {
   const { t, language } = useTranslation()
   const [draft, setDraft] = useState('')
   const [fullOpen, setFullOpen] = useState(false)
+  const [shareHint, setShareHint] = useState('')
+  const [shareBusy, setShareBusy] = useState(false)
 
   const likes = Array.isArray(post.likes) ? post.likes : []
   const liked = Boolean(currentUserId && likes.includes(currentUserId))
@@ -73,8 +105,9 @@ export function FeedPostCard({
   const commentLabelCount = Math.max(serverCommentCount, comments.length)
 
   const photos = normalizeDocPhotos(post)
+  const postPath = post.id ? feedPostPath(groupId, post.id) : ''
 
-  const headerBody = (
+  const identityBody = (
     <>
       <Avatar
         avatarUrl={post.avatarUrl}
@@ -91,22 +124,31 @@ export function FeedPostCard({
           {formatFeedTime(post.timestamp, { t, language })}
         </p>
       </div>
-      {post.type === 'task_completion' && (
-        <MedalBadge tier={medalTierForPost(post.medal)} className="shrink-0" />
-      )}
     </>
   )
-  const rowClass = 'flex items-center gap-2 px-3 py-2.5'
-  const header = post.userId ? (
-    <Link
-      to={`/group/${groupId}/profile/${post.userId}`}
-      className={`${rowClass} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tour-accent focus-visible:ring-inset`}
-    >
-      {headerBody}
-    </Link>
-  ) : (
-    <div className={rowClass}>{headerBody}</div>
-  )
+  const identityClass =
+    'flex min-w-0 flex-1 items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tour-accent focus-visible:ring-inset'
+
+  async function handleShare() {
+    if (!groupId || !post.id || shareBusy) return
+    setShareBusy(true)
+    setShareHint('')
+    try {
+      const result = await shareOrCopyUrl(
+        feedPostShareUrl(groupId, post.id),
+        post.displayName || t('groupShell.titleGalleryPost'),
+      )
+      if (result === 'copied') {
+        setShareHint(t('feed.shareCopied'))
+        window.setTimeout(() => setShareHint(''), 2000)
+      }
+    } catch {
+      setShareHint(t('feed.shareFailed'))
+      window.setTimeout(() => setShareHint(''), 2500)
+    } finally {
+      setShareBusy(false)
+    }
+  }
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -118,7 +160,34 @@ export function FeedPostCard({
 
   return (
     <article className="overflow-hidden rounded-xl border border-black/10 bg-tour-surface">
-      {header}
+      <div className="flex items-center gap-2 px-3 py-2.5">
+        {post.userId ? (
+          <Link to={`/group/${groupId}/profile/${post.userId}`} className={identityClass}>
+            {identityBody}
+          </Link>
+        ) : (
+          <div className={identityClass}>{identityBody}</div>
+        )}
+        {post.type === 'task_completion' && (
+          <MedalBadge tier={medalTierForPost(post.medal)} className="shrink-0" />
+        )}
+        {post.id ? (
+          <button
+            type="button"
+            onClick={handleShare}
+            disabled={shareBusy}
+            aria-label={t('feed.sharePostAria')}
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-tour-text-secondary hover:bg-black/[0.04] hover:text-tour-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tour-accent disabled:opacity-50"
+          >
+            <ShareIcon />
+          </button>
+        ) : null}
+      </div>
+      {shareHint ? (
+        <p role="status" className="px-3 pb-2 text-right text-[11px] text-tour-text-secondary">
+          {shareHint}
+        </p>
+      ) : null}
 
       {photos.length > 1 ? (
         <FeedPhotoCarousel photos={photos} isHeroImage={isHeroImage} />
@@ -149,6 +218,16 @@ export function FeedPostCard({
         </p>
         {post.description ? (
           <p className="text-[12px] leading-snug text-tour-text-secondary">{post.description}</p>
+        ) : null}
+
+        {showViewPost && postPath ? (
+          <Link
+            to={postPath}
+            state={{ from: 'feed' }}
+            className="mt-2 inline-block text-[12px] font-medium text-tour-accent-foreground hover:underline"
+          >
+            {t('feed.viewPost')}
+          </Link>
         ) : null}
 
         {currentUserId && (
